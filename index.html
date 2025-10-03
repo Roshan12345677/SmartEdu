@@ -1,0 +1,4555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEdu - Future of Learning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: #0a0a0a;
+            color: #fff;
+        }
+
+        /* Animated Background */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 70px;
+            width: 280px;
+            height: calc(100vh - 70px);
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 2rem 0;
+            z-index: 999;
+            overflow-y: auto;
+            transition: transform 0.3s;
+            transform: translateX(-100%);
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-header h3 {
+            color: #667eea;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header p {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            color: #ddd;
+            text-decoration: none;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .sidebar-link:hover::before,
+        .sidebar-link.active::before {
+            transform: scaleY(1);
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            padding-left: 2rem;
+        }
+
+        .sidebar-icon {
+            font-size: 1.5rem;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .sidebar-text {
+            flex: 1;
+        }
+
+        .sidebar-text span {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .sidebar-text small {
+            color: #888;
+            font-size: 0.8rem;
+        }
+
+        .sidebar-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            z-index: 1001;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .sidebar-toggle span {
+            width: 28px;
+            height: 3px;
+            background: white;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.7);
+        }
+
+        .sidebar-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translateY(8px);
+        }
+
+        .sidebar-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .sidebar-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translateY(-8px);
+        }
+
+        /* Main Content Adjustment */
+        .content-wrapper {
+            margin-left: 0;
+            transition: margin-left 0.3s;
+        }
+
+        .content-wrapper.sidebar-open {
+            margin-left: 280px;
+        }
+
+        /* Courses Modal */
+        .courses-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .courses-modal.active {
+            display: flex;
+        }
+
+        .courses-modal-content {
+            background: rgba(20, 20, 30, 0.95);
+            border-radius: 30px;
+            padding: 3rem;
+            max-width: 1200px;
+            width: 100%;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            position: relative;
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Syllabus Viewer Modal */
+        .syllabus-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 2500;
+            display: none;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .syllabus-viewer.active {
+            display: block;
+        }
+
+        .syllabus-content {
+            background: rgba(20, 20, 30, 0.98);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #fff;
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        .syllabus-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .syllabus-title {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .syllabus-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .syllabus-close:hover {
+            background: #f5576c;
+            transform: rotate(90deg);
+        }
+
+        .syllabus-body {
+            line-height: 1.8;
+        }
+
+        .syllabus-body h2 {
+            color: #667eea;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .syllabus-body h3 {
+            color: #764ba2;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .syllabus-body p {
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        .syllabus-body ul {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .syllabus-body li {
+            color: #ccc;
+            margin-bottom: 0.5rem;
+        }
+
+        .syllabus-info-box {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 10px;
+        }
+
+        .syllabus-info-box strong {
+            color: #667eea;
+        }
+
+        .unit-section {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .unit-title {
+            color: #667eea;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Notes Viewer Modal */
+        .notes-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 2500;
+            display: none;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .notes-viewer.active {
+            display: block;
+        }
+
+        .notes-content {
+            background: rgba(20, 20, 30, 0.98);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #fff;
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        .notes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .notes-title {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .notes-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notes-close:hover {
+            background: #f5576c;
+            transform: rotate(90deg);
+        }
+
+        .notes-body {
+            line-height: 1.8;
+        }
+
+        .notes-body h2 {
+            color: #667eea;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .notes-body h3 {
+            color: #764ba2;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .notes-body h4 {
+            color: #f093fb;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .notes-body p {
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        .notes-body ul {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .notes-body li {
+            color: #ccc;
+            margin-bottom: 0.5rem;
+        }
+
+        .notes-info-box {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 10px;
+        }
+
+        .notes-info-box strong {
+            color: #667eea;
+        }
+
+        .topic-section {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .topic-title {
+            color: #667eea;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .highlight-box {
+            background: rgba(240, 147, 251, 0.1);
+            border-left: 4px solid #f093fb;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+        }
+
+        .code-example {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 1rem 0;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        /* PYQ Viewer Modal */
+        .pyq-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 2500;
+            display: none;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .pyq-viewer.active {
+            display: block;
+        }
+
+        .pyq-content {
+            background: rgba(20, 20, 30, 0.98);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #fff;
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        .pyq-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .pyq-title {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pyq-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pyq-close:hover {
+            background: #f5576c;
+            transform: rotate(90deg);
+        }
+
+        .pyq-body {
+            line-height: 1.8;
+        }
+
+        .exam-header {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            padding: 2rem;
+            margin: 2rem 0;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .exam-header h3 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .exam-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+            text-align: left;
+        }
+
+        .exam-info-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.8rem;
+            border-radius: 8px;
+        }
+
+        .year-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .year-card {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .year-card:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .year-card h4 {
+            color: #667eea;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-paper {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 2rem;
+            margin: 2rem 0;
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .question-section {
+            margin-bottom: 2rem;
+        }
+
+        .question-section h4 {
+            color: #764ba2;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .question-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-item strong {
+            color: #f093fb;
+        }
+
+        /* Coming Soon Modal */
+        .coming-soon-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .coming-soon-modal.active {
+            display: flex;
+        }
+
+        .coming-soon-content {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 4rem 3rem;
+            max-width: 600px;
+            text-align: center;
+            border: 2px solid rgba(102, 126, 234, 0.5);
+            animation: modalSlideIn 0.4s ease-out;
+            position: relative;
+        }
+
+        .coming-soon-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .coming-soon-content h2 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .coming-soon-content p {
+            font-size: 1.2rem;
+            color: #ddd;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .coming-soon-close {
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .coming-soon-close:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Auth Modal */
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .auth-modal.active {
+            display: flex;
+        }
+
+        .auth-container {
+            background: rgba(20, 20, 30, 0.98);
+            border-radius: 30px;
+            padding: 3rem;
+            max-width: 450px;
+            width: 100%;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            animation: modalSlideIn 0.4s ease-out;
+            position: relative;
+        }
+
+        .auth-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-close:hover {
+            background: #f5576c;
+            transform: rotate(90deg);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .auth-title {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-subtitle {
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 10px;
+            color: #aaa;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #ddd;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: #666;
+        }
+
+        .password-toggle {
+            position: relative;
+        }
+
+        .password-toggle-btn {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .password-toggle-btn:hover {
+            color: #764ba2;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: -0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .forgot-password a:hover {
+            color: #764ba2;
+        }
+
+        .auth-submit {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .auth-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            color: #666;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-divider span {
+            padding: 0 1rem;
+            font-size: 0.9rem;
+        }
+
+        .social-auth {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .social-btn {
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .social-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .terms {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .terms a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .terms a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .auth-container {
+                padding: 2rem 1.5rem;
+            }
+
+            .social-auth {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal-breadcrumb {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb-item {
+            color: #aaa;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .breadcrumb-item:hover {
+            color: #667eea;
+        }
+
+        .breadcrumb-separator {
+            color: #667eea;
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: #f5576c;
+            transform: rotate(90deg);
+        }
+
+        .modal-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.5rem;
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid rgba(102, 126, 234, 0.5);
+            border-radius: 25px;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .modal-back:hover {
+            background: rgba(102, 126, 234, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .course-category-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.4s;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .course-category-card:hover::before {
+            opacity: 1;
+        }
+
+        .course-category-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+        }
+
+        .course-card-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .course-card-title {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-bottom: 0.8rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .course-card-description {
+            color: #aaa;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .course-card-count {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.4rem 1rem;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 15px;
+            color: #667eea;
+            font-size: 0.85rem;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (max-width: 768px) {
+            .courses-modal-content {
+                padding: 2rem 1.5rem;
+            }
+
+            .modal-title {
+                font-size: 1.5rem;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar Overlay for Mobile */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            transition: padding 0.3s;
+        }
+
+        .navbar.scrolled {
+            padding: 0.7rem 5%;
+            box-shadow: 0 4px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 0.7rem 2rem;
+            border-radius: 30px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background: #fff;
+            transition: all 0.3s;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-slider {
+            position: relative;
+            height: 100%;
+            width: 100%;
+        }
+
+        .hero-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 4rem;
+            padding: 0 10%;
+            background: radial-gradient(circle at 50% 50%, rgba(102, 126, 234, 0.1), transparent);
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+        }
+
+        .hero-content {
+            max-width: 600px;
+            z-index: 10;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 500px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Hero Image 1 - Learning */
+        .hero-image-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .hero-image-1::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .hero-icon-wrapper {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .hero-icon-main {
+            font-size: 8rem;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.1; }
+        }
+
+        .hero-decorative-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: floatAround 20s linear infinite;
+        }
+
+        .floating-element:nth-child(1) {
+            width: 60px;
+            height: 60px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            width: 40px;
+            height: 40px;
+            top: 60%;
+            left: 80%;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(3) {
+            width: 80px;
+            height: 80px;
+            top: 70%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        .floating-element:nth-child(4) {
+            width: 50px;
+            height: 50px;
+            top: 30%;
+            left: 85%;
+            animation-delay: 6s;
+        }
+
+        @keyframes floatAround {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(20px, -20px); }
+            50% { transform: translate(-20px, -40px); }
+            75% { transform: translate(-40px, 20px); }
+        }
+
+        /* Hero Image 2 - Coding */
+        .hero-image-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .code-lines {
+            position: absolute;
+            width: 80%;
+            height: 70%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1rem;
+            padding: 2rem;
+        }
+
+        .code-line {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            animation: codeAnimate 2s ease-in-out infinite;
+        }
+
+        .code-line:nth-child(1) { width: 60%; animation-delay: 0s; }
+        .code-line:nth-child(2) { width: 80%; animation-delay: 0.2s; margin-left: 20px; }
+        .code-line:nth-child(3) { width: 70%; animation-delay: 0.4s; margin-left: 20px; }
+        .code-line:nth-child(4) { width: 90%; animation-delay: 0.6s; }
+        .code-line:nth-child(5) { width: 65%; animation-delay: 0.8s; margin-left: 20px; }
+
+        @keyframes codeAnimate {
+            0%, 100% { opacity: 0.3; transform: translateX(0); }
+            50% { opacity: 0.7; transform: translateX(10px); }
+        }
+
+        /* Hero Image 3 - Career */
+        .hero-image-3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .career-graphic {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .career-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 1.5rem;
+            height: 60%;
+        }
+
+        .career-bar {
+            width: 50px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px 10px 0 0;
+            animation: barGrow 2s ease-in-out infinite;
+        }
+
+        .career-bar:nth-child(1) { height: 40%; animation-delay: 0s; }
+        .career-bar:nth-child(2) { height: 70%; animation-delay: 0.2s; }
+        .career-bar:nth-child(3) { height: 55%; animation-delay: 0.4s; }
+        .career-bar:nth-child(4) { height: 85%; animation-delay: 0.6s; }
+        .career-bar:nth-child(5) { height: 65%; animation-delay: 0.8s; }
+
+        @keyframes barGrow {
+            0%, 100% { transform: scaleY(0.8); opacity: 0.5; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+
+        .hero-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb, #4facfe);
+            background-size: 300% 300%;
+            animation: gradientShift 5s ease infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero-content p {
+            font-size: 1.4rem;
+            margin-bottom: 2.5rem;
+            color: #ddd;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 1.2rem 3rem;
+            border: none;
+            border-radius: 35px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .hero-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .hero-btn-secondary {
+            background: transparent;
+            border: 2px solid #667eea;
+            box-shadow: none;
+        }
+
+        .hero-btn-secondary:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        /* Stats Counter */
+        .stats {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            padding: 4rem 5%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            text-align: center;
+        }
+
+        .stat-item {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s;
+        }
+
+        .stat-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 6rem 5%;
+            background: linear-gradient(180deg, transparent, rgba(102, 126, 234, 0.05));
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #aaa;
+            font-size: 1.2rem;
+            margin-bottom: 4rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .feature-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+        }
+
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            color: #667eea;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-card p {
+            color: #ccc;
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* About Section */
+        .about {
+            padding: 6rem 5%;
+            background: radial-gradient(circle at 30% 50%, rgba(102, 126, 234, 0.05), transparent);
+        }
+
+        .about-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-text {
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 0.8s;
+        }
+
+        .about-text.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .about-text h2 {
+            font-size: 2.8rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .about-text p {
+            font-size: 1.15rem;
+            line-height: 1.9;
+            color: #ddd;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .about-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .about-feature-item span {
+            font-size: 2rem;
+        }
+
+        .about-image {
+            width: 100%;
+            height: 500px;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateX(30px);
+            transition: all 0.8s;
+        }
+
+        .about-image.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .about-image::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Blog Section */
+        .blog {
+            padding: 6rem 5%;
+            background: linear-gradient(180deg, transparent, rgba(118, 75, 162, 0.05));
+        }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .blog-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 25px;
+            overflow: hidden;
+            transition: all 0.4s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        .blog-card.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .blog-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .blog-image {
+            height: 220px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .blog-card:hover .blog-image::after {
+            left: 100%;
+        }
+
+        .blog-content {
+            padding: 2rem;
+        }
+
+        .blog-date {
+            color: #667eea;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-content h3 {
+            margin-bottom: 1rem;
+            color: #fff;
+            font-size: 1.4rem;
+        }
+
+        .blog-content p {
+            color: #aaa;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .read-more {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: gap 0.3s;
+        }
+
+        .read-more:hover {
+            gap: 1rem;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: 6rem 5%;
+            background: radial-gradient(circle at 70% 50%, rgba(118, 75, 162, 0.05), transparent);
+        }
+
+        .testimonial-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .testimonial-slider {
+            overflow: hidden;
+            border-radius: 30px;
+        }
+
+        .testimonial-track {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .testimonial-card {
+            min-width: 100%;
+            padding: 4rem;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .testimonial-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .testimonial-card p {
+            font-size: 1.3rem;
+            font-style: italic;
+            margin-bottom: 2rem;
+            color: #ddd;
+            line-height: 1.8;
+            max-width: 800px;
+        }
+
+        .testimonial-author {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .testimonial-role {
+            color: #aaa;
+        }
+
+        .slider-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .slider-arrow {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.2);
+            border: 2px solid #667eea;
+            color: #667eea;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-arrow:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .slider-dots {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .dot.active {
+            background: #667eea;
+            transform: scale(1.3);
+            border-color: rgba(102, 126, 234, 0.3);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 6rem 5%;
+            background: linear-gradient(180deg, transparent, rgba(102, 126, 234, 0.05));
+        }
+
+        .contact-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .contact-info h3 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .contact-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: rgba(102, 126, 234, 0.3);
+            transform: translateX(10px);
+        }
+
+        .contact-item-icon {
+            font-size: 2rem;
+        }
+
+        .contact-form {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 3rem;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.7rem;
+            color: #ddd;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Chatbot */
+        .chatbot {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        .chatbot-toggle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.5);
+            transition: all 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.15);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.7);
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 90px;
+            right: 0;
+            width: 380px;
+            height: 550px;
+            background: rgba(10, 10, 10, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            box-shadow: 0 15px 60px rgba(0, 0, 0, 0.7);
+            display: none;
+            flex-direction: column;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chatbot-window.active {
+            display: flex;
+        }
+
+        .chatbot-header {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .chatbot-close:hover {
+            transform: rotate(90deg);
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .chatbot-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chatbot-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .chatbot-messages::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 1.2rem;
+            padding: 1rem 1.2rem;
+            border-radius: 18px;
+            max-width: 85%;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            background: rgba(102, 126, 234, 0.2);
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user {
+            background: rgba(118, 75, 162, 0.2);
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 1.5rem;
+            gap: 0.8rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 25px;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+
+        .chatbot-input input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .chatbot-input button {
+            padding: 1rem 1.8rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .chatbot-input button:hover {
+            transform: scale(1.05);
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e);
+            padding: 4rem 5% 2rem;
+            border-top: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-section h3 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: #aaa;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #667eea;
+            padding-left: 5px;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .social-icon:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            color: #888;
+        }
+
+        .scroll-to-top {
+            position: fixed;
+            bottom: 120px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.3);
+            border: 2px solid #667eea;
+            color: #667eea;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scroll-to-top.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .scroll-to-top:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 968px) {
+            .sidebar {
+                top: 70px;
+            }
+
+            .content-wrapper.sidebar-open {
+                margin-left: 0;
+            }
+
+            .sidebar-toggle {
+                left: 15px;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                right: -100%;
+                width: 300px;
+                height: calc(100vh - 70px);
+                background: rgba(10, 10, 10, 0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 3rem 2rem;
+                transition: right 0.3s;
+                border-left: 1px solid rgba(102, 126, 234, 0.3);
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .hero-slide {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .hero-image {
+                height: 350px;
+                font-size: 6rem;
+            }
+
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+
+            .about-content,
+            .contact-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .about-image {
+                height: 350px;
+            }
+
+            .chatbot-window {
+                width: 90vw;
+                right: 5vw;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .chatbot-toggle {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .chatbot {
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h3>Features</h3>
+            <p>Explore our platform</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="#courses" class="sidebar-link active">
+                    <div class="sidebar-icon">📚</div>
+                    <div class="sidebar-text">
+                        <span>Courses</span>
+                        <small>100+ expert-led courses</small>
+                    </div>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#task-manager" class="sidebar-link">
+                    <div class="sidebar-icon">📋</div>
+                    <div class="sidebar-text">
+                        <span>Task Manager</span>
+                        <small>Organize & track progress</small>
+                    </div>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#jobs" class="sidebar-link">
+                    <div class="sidebar-icon">💼</div>
+                    <div class="sidebar-text">
+                        <span>Jobs & Internships</span>
+                        <small>Find your dream role</small>
+                    </div>
+                    <span class="sidebar-badge">New</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#discussion" class="sidebar-link">
+                    <div class="sidebar-icon">💬</div>
+                    <div class="sidebar-text">
+                        <span>Chat & Discussion</span>
+                        <small>Connect with peers</small>
+                    </div>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#leetnext" class="sidebar-link">
+                    <div class="sidebar-icon">⚡</div>
+                    <div class="sidebar-text">
+                        <span>LeetNext</span>
+                        <small>Coding challenges</small>
+                    </div>
+                    <span class="sidebar-badge">Hot</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#compiler" class="sidebar-link">
+                    <div class="sidebar-icon">💻</div>
+                    <div class="sidebar-text">
+                        <span>Online Compiler</span>
+                        <small>20+ languages supported</small>
+                    </div>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="#ai-coach" class="sidebar-link">
+                    <div class="sidebar-icon">🤖</div>
+                    <div class="sidebar-text">
+                        <span>AI Coach</span>
+                        <small>Personalized learning</small>
+                    </div>
+                    <span class="sidebar-badge">AI</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Sidebar Toggle Button (Three Lines) -->
+    <button class="sidebar-toggle">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Courses Modal -->
+    <div class="courses-modal">
+        <div class="courses-modal-content">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title">Courses</h2>
+                    <div class="modal-breadcrumb">
+                        <span class="breadcrumb-item" data-level="home">Home</span>
+                    </div>
+                </div>
+                <button class="modal-close">✕</button>
+            </div>
+            <div class="modal-back" style="display: none;">← Back</div>
+            <div class="courses-grid"></div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal">
+        <div class="auth-container">
+            <button class="auth-close">✕</button>
+            
+            <div class="auth-header">
+                <div class="auth-logo">🎓</div>
+                <h2 class="auth-title">Welcome to SmartEdu</h2>
+                <p class="auth-subtitle">Learn, Grow, Succeed</p>
+            </div>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">Login</div>
+                <div class="auth-tab" data-tab="signup">Sign Up</div>
+            </div>
+
+            <!-- Login Form -->
+            <form class="auth-form active" id="login-form">
+                <div class="form-group">
+                    <label>Email or Username</label>
+                    <input type="text" placeholder="Enter your email or username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-toggle">
+                        <input type="password" id="login-password" placeholder="Enter your password" required>
+                        <button type="button" class="password-toggle-btn" onclick="togglePassword('login-password')">👁️</button>
+                    </div>
+                </div>
+                <div class="forgot-password">
+                    <a href="#">Forgot Password?</a>
+                </div>
+                <button type="submit" class="auth-submit">Login</button>
+                
+                <div class="auth-divider">
+                    <span>OR</span>
+                </div>
+                
+                <div class="social-auth">
+                    <button type="button" class="social-btn" onclick="alert('Google login feature coming soon!')">
+                        🔵 Google
+                    </button>
+                    <button type="button" class="social-btn" onclick="alert('GitHub login feature coming soon!')">
+                        ⚫ GitHub
+                    </button>
+                </div>
+            </form>
+
+            <!-- Signup Form -->
+            <form class="auth-form" id="signup-form">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" placeholder="Choose a username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-toggle">
+                        <input type="password" id="signup-password" placeholder="Create a strong password" required>
+                        <button type="button" class="password-toggle-btn" onclick="togglePassword('signup-password')">👁️</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <div class="password-toggle">
+                        <input type="password" id="confirm-password" placeholder="Re-enter your password" required>
+                        <button type="button" class="password-toggle-btn" onclick="togglePassword('confirm-password')">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" class="auth-submit">Create Account</button>
+                
+                <div class="auth-divider">
+                    <span>OR</span>
+                </div>
+                
+                <div class="social-auth">
+                    <button type="button" class="social-btn" onclick="alert('Google signup feature coming soon!')">
+                        🔵 Google
+                    </button>
+                    <button type="button" class="social-btn" onclick="alert('GitHub signup feature coming soon!')">
+                        ⚫ GitHub
+                    </button>
+                </div>
+
+                <div class="terms">
+                    By signing up, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Coming Soon Modal -->
+    <div class="coming-soon-modal">
+        <div class="coming-soon-content">
+            <div class="coming-soon-icon">🚀</div>
+            <h2>Coming Soon...</h2>
+            <p>Please be patient — we're real humans, not robots, and great code takes time!</p>
+            <p style="font-size: 1rem; color: #aaa; margin-bottom: 2rem;">This feature is currently under development and will be available soon.</p>
+            <button class="coming-soon-close">Got it!</button>
+        </div>
+    </div>
+
+    <!-- PYQ Viewer Modal -->
+    <div class="pyq-viewer">
+        <div class="pyq-content">
+            <div class="pyq-header">
+                <h2 class="pyq-title">COA - Previous Year Questions</h2>
+                <button class="pyq-close">✕</button>
+            </div>
+            <div class="pyq-body">
+                <div class="exam-header">
+                    <h3>Computer Organization and Architecture</h3>
+                    <p style="color: #aaa; margin-top: 0.5rem;">Course Code: 817404/822404/417404/422404</p>
+                    <div class="exam-info">
+                        <div class="exam-info-item">
+                            <strong style="color: #667eea;">Total Marks:</strong> 60
+                        </div>
+                        <div class="exam-info-item">
+                            <strong style="color: #667eea;">Duration:</strong> 3 Hours
+                        </div>
+                        <div class="exam-info-item">
+                            <strong style="color: #667eea;">Seat Number:</strong> STONE-46
+                        </div>
+                        <div class="exam-info-item">
+                            <strong style="color: #667eea;">Total Pages:</strong> 2
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="color: #667eea; margin: 2rem 0 1rem;">📚 Available Question Papers (Last 5 Years)</h3>
+                
+                <div class="year-list">
+                    <div class="year-card" onclick="alert('Downloading 2024 Question Paper...')">
+                        <h4>2024</h4>
+                        <p style="color: #aaa;">End Semester Exam</p>
+                        <a href="/STONE-46_100007_1748579318534.pdf" download><button class="download-btn" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.9rem;">📥 Download</button></a>
+                    </div>
+                    <div class="year-card" onclick="alert('Downloading 2023 Question Paper...')">
+                        <h4>2023</h4>
+                        <p style="color: #aaa;">End Semester Exam</p>
+                        <button class="download-btn" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.9rem;">📥 Download</button>
+                    </div>
+                    <div class="year-card" onclick="alert('Downloading 2022 Question Paper...')">
+                        <h4>2022</h4>
+                        <p style="color: #aaa;">End Semester Exam</p>
+                        <button class="download-btn" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.9rem;">📥 Download</button>
+                    </div>
+                    <div class="year-card" onclick="alert('Downloading 2021 Question Paper...')">
+                        <h4>2021</h4>
+                        <p style="color: #aaa;">End Semester Exam</p>
+                        <button class="download-btn" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.9rem;">📥 Download</button>
+                    </div>
+                    <div class="year-card" onclick="alert('Downloading 2020 Question Paper...')">
+                        <h4>2020</h4>
+                        <p style="color: #aaa;">End Semester Exam</p>
+                        <button class="download-btn" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.9rem;">📥 Download</button>
+                    </div>
+                </div>
+
+                <div class="question-paper">
+                    <h3 style="color: #667eea; margin-bottom: 1.5rem;">Sample Question Paper Pattern</h3>
+                    
+                    <div class="question-section">
+                        <h4>Unit-I: Microprocessor Fundamentals (12 Marks)</h4>
+                        <div class="question-item">
+                            <strong>Q1.</strong> Explain the internal architecture of 8086 microprocessor with a neat diagram. Differentiate between BIU and EU.
+                        </div>
+                        <div class="question-item">
+                            <strong>Q2.</strong> Describe the register organization of 8086. Explain the function of each register.
+                        </div>
+                        <div class="question-item">
+                            <strong>Q3.</strong> What is memory segmentation? Explain how 20-bit physical address is generated in 8086.
+                        </div>
+                    </div>
+
+                    <div class="question-section">
+                        <h4>Unit-II: 8086 Programming (12 Marks)</h4>
+                        <div class="question-item">
+                            <strong>Q4.</strong> Explain different addressing modes of 8086 with suitable examples.
+                        </div>
+                        <div class="question-item">
+                            <strong>Q5.</strong> Write an assembly language program to find the factorial of a number using recursive procedure.
+                        </div>
+                        <div class="question-item">
+                            <strong>Q6.</strong> Differentiate between MACRO and PROCEDURE with examples.
+                        </div>
+                    </div>
+
+                    <div class="question-section">
+                        <h4>Unit-III: Processor & Control Unit (12 Marks)</h4>
+                        <div class="question-item">
+                            <strong>Q7.</strong> Explain different instruction formats used in computer systems.
+                        </div>
+                        <div class="question-item">
+                            <strong>Q8.</strong> Differentiate between hardwired control unit and microprogrammed control unit.
+                        </div>
+                        <div class="question-item">
+                            <strong>Q9.</strong> Explain the basic operational concepts of processor and memory interaction.
+                        </div>
+                    </div>
+
+                    <div class="question-section">
+                        <h4>Unit-IV: Memory Systems (12 Marks)</h4>
+                        <div class="question-item">
+                            <strong>Q10.</strong> Explain hierarchical memory organization with diagram.
+                        </div>
+                        <div class="question-item">
+                            <strong>Q11.</strong> What is cache memory? Explain different cache mapping techniques.
+                        </div>
+                        <div class="question-item">
+                            <strong>Q12.</strong> Compare SRAM, DRAM, ROM, PROM and EPROM.
+                        </div>
+                    </div>
+
+                    <div class="question-section">
+                        <h4>Unit-V: Arithmetic Operations (12 Marks)</h4>
+                        <div class="question-item">
+                            <strong>Q13.</strong> Explain Booth's algorithm for multiplication with example.
+                        </div>
+                        <div class="question-item">
+                            <strong>Q14.</strong> Explain restoring and non-restoring division algorithms.
+                        </div>
+                        <div class="question-item">
+                            <strong>Q15.</strong> Represent the following in IEEE 754 single precision floating point format: -12.625
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notes-info-box" style="margin-top: 2rem;">
+                    <p><strong>Exam Pattern Information:</strong></p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li>Total Questions: Usually 5-7 questions covering all units</li>
+                        <li>Each question carries 10-12 marks</li>
+                        <li>Choice may be given for some questions</li>
+                        <li>Diagrams and examples are expected where applicable</li>
+                        <li>Neat and clean presentation is important</li>
+                    </ul>
+                </div>
+
+                <div class="notes-info-box" style="margin-top: 1.5rem;">
+                    <p><strong>Important Topics to Focus:</strong></p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li>8086 Architecture and Register Organization</li>
+                        <li>Memory Segmentation and Physical Address Calculation</li>
+                        <li>Addressing Modes with Examples</li>
+                        <li>Assembly Language Programming</li>
+                        <li>Cache Memory and Mapping Techniques</li>
+                        <li>Booth's Algorithm and Division Algorithms</li>
+                        <li>IEEE Floating Point Representation</li>
+                    </ul>
+                </div>
+
+                <a href="/STONE-46_100007_1748579318534.pdf"><button class="download-btn" onclick="alert('Download feature - Complete PYQ Collection (5 Years) would be downloaded here')">
+                    📥 Download All Question Papers (5 Years)
+                </button></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notes Viewer Modal -->
+    <div class="notes-viewer">
+        <div class="notes-content">
+            <div class="notes-header">
+                <h2 class="notes-title">COA Unit-I - Complete Notes</h2>
+                <button class="notes-close">✕</button>
+            </div>
+            <div class="notes-body">
+                <div class="notes-info-box">
+                    <p><strong>Subject:</strong> Computer Organization and Architecture</p>
+                    <p><strong>Unit:</strong> Unit-I (Microprocessor Fundamentals)</p>
+                    <p><strong>Authors:</strong> Prof. Dr. K.P. Adhiya, Ms. Priyanka Medhe, Mr. P.K. Patil, Mr. R.B. Sangore</p>
+                    <p><strong>Institution:</strong> SSBT's COET, Bambhori-Jalgaon</p>
+                </div>
+
+                <h2>📚 Table of Contents - Unit I</h2>
+                <ul>
+                    <li>Features of Computer</li>
+                    <li>Functional Units of a Computer</li>
+                    <li>8086 Microprocessor Features</li>
+                    <li>8086 Architecture (Internal Block Diagram)</li>
+                    <li>8086 Programming Model (Register Organization)</li>
+                    <li>8086 Memory Segmentation</li>
+                    <li>8086 Addressing Modes</li>
+                    <li>Difference between 8086 and 8088</li>
+                </ul>
+
+                <div class="topic-section">
+                    <div class="topic-title">1. Features of Computer</div>
+                    <ul>
+                        <li><strong>Speed:</strong> Computers can perform millions of operations per second</li>
+                        <li><strong>Storage Capacity:</strong> Large capacity to store data and programs</li>
+                        <li><strong>Reliability of Results:</strong> Consistent and accurate results</li>
+                    </ul>
+                    <h4>Categories of Components:</h4>
+                    <ul>
+                        <li>Electrical Components</li>
+                        <li>Mechanical Components</li>
+                        <li>Electronic Components</li>
+                    </ul>
+                    <h4>Important Components:</h4>
+                    <ul>
+                        <li>Processor (microprocessor)</li>
+                        <li>Memory</li>
+                        <li>HDD (Hard Disk Drive)</li>
+                        <li>I/O Devices</li>
+                        <li>Motherboard</li>
+                        <li>Bus</li>
+                    </ul>
+                </div>
+
+                <div class="topic-section">
+                    <div class="topic-title">2. Functional Units of a Computer</div>
+                    <p>A computer consists of the following main parts:</p>
+                    <ul>
+                        <li><strong>Input Unit:</strong> Accepts coded information from keyboards, mouse, or other devices</li>
+                        <li><strong>Memory Unit:</strong> Stores programs and data (Primary and Secondary storage)</li>
+                        <li><strong>ALU (Arithmetic Logic Unit):</strong> Performs arithmetic and logical operations</li>
+                        <li><strong>Output Unit:</strong> Sends processed results to the outside world (e.g., Printer, Monitor)</li>
+                        <li><strong>Control Unit:</strong> Coordinates all operations and sends control signals</li>
+                    </ul>
+                    
+                    <div class="highlight-box">
+                        <strong>Memory Types:</strong>
+                        <ul>
+                            <li><strong>Primary Storage (Main Memory):</strong> Fast memory operating at electronic speeds (RAM)</li>
+                            <li><strong>Cache Memory:</strong> Small, fast RAM units tightly coupled with processor</li>
+                            <li><strong>Secondary Storage:</strong> Cheaper storage for large data (e.g., Hard Disk)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="topic-section">
+                    <div class="topic-title">3. Features of 8086 Microprocessor</div>
+                    <ul>
+                        <li>Launched by Intel in 1978</li>
+                        <li><strong>16-bit microprocessor</strong> with 16 data lines</li>
+                        <li><strong>20 address lines</strong> - can access 1MB memory (2²⁰ = 1,048,576 bytes)</li>
+                        <li>Multiplexed address and data bus: AD0-AD15 and A16-A19</li>
+                        <li>Memory organized into two banks: Even (Lower) and Odd (Upper)</li>
+                        <li>40-pin IC requiring +5V power supply</li>
+                        <li>Available in 3 versions: 5 MHz, 8 MHz, 10 MHz</li>
+                        <li>Can prefetch up to 6 instruction bytes (instruction queue)</li>
+                        <li><strong>Pipelined architecture</strong> for faster execution</li>
+                        <li>Two operating modes: Minimum and Maximum</li>
+                        <li>14 registers, each 16-bits wide</li>
+                        <li>Consists of 29,000 transistors</li>
+                        <li>Supports up to 64K I/O ports</li>
+                    </ul>
+                </div>
+
+                <div class="topic-section">
+                    <div class="topic-title">4. 8086 Architecture (Internal Block Diagram)</div>
+                    <p>8086 is divided into two independent functional units:</p>
+                    
+                    <h4>A) BIU (Bus Interface Unit):</h4>
+                    <ul>
+                        <li>Provides 16-bit data bus and 20-bit address bus</li>
+                        <li>Responsible for external bus operations</li>
+                        <li>Sends addresses and fetches instructions from memory</li>
+                        <li>Reads and writes data to memory/ports</li>
+                        <li>Contains: Instruction Queue (6 bytes), Segment Registers (CS, DS, ES, SS), Instruction Pointer (IP)</li>
+                        <li>Implements pipelining through instruction queuing</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <strong>Pipelining Concept:</strong>
+                        <p>BIU fetches the next instruction while EU decodes/executes the current instruction. Instructions are placed in a 6-byte FIFO queue, significantly speeding up execution compared to 8085.</p>
+                    </div>
+
+                    <h4>B) EU (Execution Unit):</h4>
+                    <ul>
+                        <li>Responsible for decoding and executing instructions</li>
+                        <li>Extracts instructions from the queue output</li>
+                        <li>Tests status and updates flags based on execution results</li>
+                        <li>Contains: Control circuitry, Instruction decoder, 16-bit ALU, Registers, Flag register</li>
+                    </ul>
+                </div>
+
+                <div class="topic-section">
+                    <div class="topic-title">5. 8086 Register Organization</div>
+                    
+                    <h4>General Purpose Registers (16-bit):</h4>
+                    <ul>
+                        <li><strong>AX (Accumulator):</strong> AX = AH + AL, used in I/O, MUL, DIV operations</li>
+                        <li><strong>BX (Base):</strong> BX = BH + BL, used as base register in addressing</li>
+                        <li><strong>CX (Count):</strong> CX = CH + CL, used as counter in loop instructions</li>
+                        <li><strong>DX (Data):</strong> DX = DH + DL, used to hold data and I/O addresses</li>
+                    </ul>
+
+                    <h4>Pointer and Index Registers (16-bit):</h4>
+                    <ul>
+                        <li><strong>IP (Instruction Pointer):</strong> Points to next instruction to be fetched</li>
+                        <li><strong>SP (Stack Pointer):</strong> Points to top of stack (TOS)</li>
+                        <li><strong>BP (Base Pointer):</strong> Used for stack operations</li>
+                        <li><strong>SI (Source Index):</strong> Points to source in string operations</li>
+                        <li><strong>DI (Destination Index):</strong> Points to destination in string operations</li>
+                    </ul>
+
+                    <h4>Segment Registers (16-bit):</h4>
+                    <ul>
+                        <li><strong>CS (Code Segment):</strong> Starting address of code segment</li>
+                        <li><strong>DS (Data Segment):</strong> Starting address of data segment</li>
+                        <li><strong>ES (Extra Segment):</strong> Starting address of extra segment</li>
+                        <li><strong>SS (Stack Segment):</strong> Starting address of stack segment</li>
+                    </ul>
+
+                    <h4>Flag Register (16-bit with 9 active flags):</h4>
+                    <p><strong>Status Flags:</strong></p>
+                    <ul>
+                        <li><strong>CF (Carry Flag):</strong> Set if carry/borrow generated</li>
+                        <li><strong>SF (Sign Flag):</strong> Set if result is negative</li>
+                        <li><strong>ZF (Zero Flag):</strong> Set if result is zero</li>
+                        <li><strong>PF (Parity Flag):</strong> Set if even number of 1s in lower 8 bits</li>
+                        <li><strong>AF (Auxiliary Carry):</strong> Set if carry from D3 to D4</li>
+                        <li><strong>OF (Overflow Flag):</strong> Set if overflow in signed arithmetic</li>
+                    </ul>
+                    <p><strong>Control Flags:</strong></p>
+                    <ul>
+                        <li><strong>TF (Trap Flag):</strong> Enables single-step execution</li>
+                        <li><strong>IF (Interrupt Flag):</strong> Enables/disables maskable interrupts</li>
+                        <li><strong>DF (Direction Flag):</strong> Controls string operation direction</li>
+                    </ul>
+                </div>
+
+                <div class="topic-section">
+                    <div class="topic-title">6. 8086 Memory Segmentation</div>
+                    <p>1MB memory is divided into logical segments (max 64KB each)</p>
+                    
+                    <h4>Four Active Segments:</h4>
+                    <ul>
+                        <li><strong>Code Segment:</strong> Stores program instructions</li>
+                        <li><strong>Data Segment:</strong> Stores data values</li>
+                        <li><strong>Extra Segment:</strong> Additional data storage, used in string operations</li>
+                        <li><strong>Stack Segment:</strong> Stores addresses and data during subprogram execution</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <strong>Physical Address Generation (20-bit):</strong>
+                        <div class="code-example">
+Physical Address = (Segment Register × 16) + Offset
+<br>Example: If CS = 348AH, IP = 4214H
+<br>CS × 10H = 348A0H (shifted left by 4 bits)
+<br>IP       = 04214H
+<br>Physical = 38AB4H
+                        </div>
+                    </div>
+
+                    <h4>Advantages of Segmentation:</h4>
+                    <ul>
+                        <li>Enables 1MB addressing with 16-bit registers</li>
+                        <li>Allows code, data, or stack to exceed 64KB</li>
+                        <li>Separates memory areas for code, data, and stack</li>
+                        <li>Facilitates time-sharing systems</li>
+                        <li>Permits programs to be placed in different memory areas</li>
+                    </ul>
+                </div>
+
+                <div class="topic-section">
+                    <div class="topic-title">7. 8086 Addressing Modes</div>
+                    
+                    <h4>1. Immediate Addressing:</h4>
+                    <div class="code-example">MOV BL, 55H<br>MOV AX, 5000H</div>
+
+                    <h4>2. Register Addressing:</h4>
+                    <div class="code-example">MOV CX, AX<br>MOV AL, BL</div>
+
+                    <h4>3. Direct Addressing:</h4>
+                    <div class="code-example">MOV AX, [5000H]<br>MOV AL, [5000H]</div>
+
+                    <h4>4. Register Indirect:</h4>
+                    <div class="code-example">MOV CL, [BX]<br>EA = (BX) or (BP) or (SI) or (DI)</div>
+
+                    <h4>5. Based Addressing (Register Relative):</h4>
+                    <div class="code-example">MOV CL, [BX+3]<br>EA = (BX or BP) + displacement</div>
+
+                    <h4>6. Indexed Addressing (Register Relative):</h4>
+                    <div class="code-example">MOV 42H[SI], DL<br>EA = (SI or DI) + displacement</div>
+
+                    <h4>7. Based Indexed:</h4>
+                    <div class="code-example">MOV AL, [BX+SI]<br>EA = (BX or BP) + (SI or DI)</div>
+
+                    <h4>8. Relative Based Indexed:</h4>
+                    <div class="code-example">MOV DL, [BX+SI+05H]<br>EA = (BX or BP) + (SI or DI) + displacement</div>
+
+                    <h4>9. String Addressing:</h4>
+                    <p>SI points to source, DI points to destination</p>
+
+                    <h4>10. I/O Port Addressing:</h4>
+                    <div class="code-example">IN AX, 80H (Direct)<br>IN AL, DX (Indirect)</div>
+
+                    <h4>11. Stack Addressing:</h4>
+                    <div class="code-example">PUSH BX<br>POP DX</div>
+
+                    <h4>12. Implied Addressing:</h4>
+                    <div class="code-example">CLD, STD, CLI, STI</div>
+                </div>
+
+                <div class="topic-section">
+                    <div class="topic-title">8. Difference between 8086 and 8088</div>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                        <tr style="background: rgba(102, 126, 234, 0.2);">
+                            <th style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Feature</th>
+                            <th style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">8086</th>
+                            <th style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">8088</th>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Year</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">1978</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">1979</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Data Bus</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">16-bit</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">8-bit</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Instruction Queue</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">6 bytes</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">4 bytes</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Memory Banks</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Two (Even & Odd)</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">One</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">BHE Signal</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Present</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Not Present</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Execution Speed</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Faster</td>
+                            <td style="padding: 0.8rem; border: 1px solid rgba(102, 126, 234, 0.3);">Slower</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <h2>📖 Reference Books</h2>
+                <ul>
+                    <li>Douglas V Hall - Microprocessor and Interfacing</li>
+                    <li>Yu-Cheng Liu & Glenn A. Gibson - Microcomputer Systems: The 8086/8088 Family</li>
+                    <li>Carl Hamacher - Computer Organization</li>
+                    <li>William Stallings - Computer Organization and Architecture</li>
+                    <li>Peter Abel - IBM PC Assembly Language and Programming</li>
+                </ul>
+
+                <a href="/COA Unit-I Notes - For Students 2023-24.pdf" download><button class="download-btn" onclick="alert('Download feature - Unit-I Notes PDF would be downloaded here')">
+                    📥 Download Complete Notes PDF
+                </button></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Syllabus Viewer Modal -->
+    <div class="syllabus-viewer">
+        <div class="syllabus-content">
+            <div class="syllabus-header">
+                <h2 class="syllabus-title">COA - Complete Syllabus</h2>
+                <button class="syllabus-close">✕</button>
+            </div>
+            <div class="syllabus-body">
+                <div class="syllabus-info-box">
+                    <p><strong>Course Title:</strong> Computer Organization and Architecture</p>
+                    <p><strong>Course Code:</strong> CS-303</p>
+                    <p><strong>Semester:</strong> III</p>
+                    <p><strong>Credits:</strong> 3</p>
+                    <p><strong>Lecture Hours:</strong> 3 hours/week for 14 weeks (Total: 42 hours)</p>
+                </div>
+
+                <h2>📋 Course Description</h2>
+                <p>The aim of this course is to introduce students to the fundamentals of microprocessor with its internal architecture and programming model, basic operational concept within a computer, main memory & cache memory concept and various arithmetic operations on data.</p>
+
+                <h2>🎯 Course Objectives</h2>
+                <ul>
+                    <li>To introduce the functional blocks of a computer system and 8086/8088 microprocessor.</li>
+                    <li>To study 8086 instruction-set along with assembler directives and concept of macro & procedure.</li>
+                    <li>To explain the basic operational concepts of processor and memory interaction, instruction formats, and the fundamentals of hardwired and microprogrammed control units.</li>
+                    <li>To study various types of memory.</li>
+                    <li>To learn number representation methods and algorithms for arithmetic operations.</li>
+                </ul>
+
+                <h2>✅ Course Outcomes</h2>
+                <p>After successful completion of this course the student will be able to:</p>
+                <ul>
+                    <li>Describe the functional components of a computer system along with understanding of 8086/8088 architecture.</li>
+                    <li>Write programs using the 8086-instruction set, macros & procedures, interrupts and assembler directives.</li>
+                    <li>Illustrate the connection between processor and memory, identify instruction formats.</li>
+                    <li>Explain memory systems using hierarchical organization, memory interleaving, cache mapping techniques.</li>
+                    <li>Perform various arithmetic operations and represent floating-point numbers in IEEE formats.</li>
+                </ul>
+
+                <h2>📚 Course Content</h2>
+
+                <div class="unit-section">
+                    <div class="unit-title">Unit I: Microprocessor Fundamentals (9 Hours - 12 Marks)</div>
+                    <ul>
+                        <li>Functional blocks of a computer: CPU, Memory, Input-Output, Control Unit</li>
+                        <li>8086/8088 Microprocessor: Internal Architecture</li>
+                        <li>Programming Model, Register Organization</li>
+                        <li>Memory Segmentation, Addressing Modes</li>
+                        <li>Difference between 8086 and 8088</li>
+                    </ul>
+                </div>
+
+                <div class="unit-section">
+                    <div class="unit-title">Unit II: 8086 Programming (8 Hours - 12 Marks)</div>
+                    <ul>
+                        <li>8086 Instruction Set (Basic Instructions)</li>
+                        <li>Macro and Procedure</li>
+                        <li>8086 Assembler Directives (Basic Directives)</li>
+                        <li>DOS/BIOS Interrupts</li>
+                        <li>8086 Memory Banking</li>
+                    </ul>
+                </div>
+
+                <div class="unit-section">
+                    <div class="unit-title">Unit III: Processor & Control Unit (8 Hours - 12 Marks)</div>
+                    <ul>
+                        <li>Basic Operational Concepts: Connection between Processor and Main Memory</li>
+                        <li>Instruction Formats: Zero, One, Two, Three and One & Half Address Formats</li>
+                        <li>Basic Processing Unit: Fundamental Concepts, Instruction Execution</li>
+                        <li>Introduction to I/O Interface, USB</li>
+                        <li>Hardwired and Micro-programmed Control Unit</li>
+                    </ul>
+                </div>
+
+                <div class="unit-section">
+                    <div class="unit-title">Unit IV: Memory Systems (8 Hours - 12 Marks)</div>
+                    <ul>
+                        <li>Important Characteristics of Memory System</li>
+                        <li>Memory Organization: Memory Interleaving, Hierarchical Memory Organization</li>
+                        <li>Cache memory, Cache size vs. block size</li>
+                        <li>Mapping Functions and Types</li>
+                        <li>Introduction to SRAM, DRAM, ROM, PROM, EPROM</li>
+                    </ul>
+                </div>
+
+                <div class="unit-section">
+                    <div class="unit-title">Unit V: Arithmetic Operations (9 Hours - 12 Marks)</div>
+                    <ul>
+                        <li>Number representation: Signed & magnitude, 1s & 2s Complement</li>
+                        <li>Integer Addition & Subtraction, Overflow</li>
+                        <li>Multiplication: Booth's algorithm, Bit Pairing Method</li>
+                        <li>Division: Restoring and Non-Restoring Division Algorithms</li>
+                        <li>Floating Point system: IEEE Single & Double precision formats</li>
+                    </ul>
+                </div>
+
+                <h2>📖 Textbooks</h2>
+                <ul>
+                    <li>Douglas V Hall, "Microprocessor and Interfacing, Programming and Hardware", Tata McGraw Hill, Revised 2nd Edition</li>
+                    <li>Yu-Cheng Liu and Glenn A. Gibson, "Microcomputer Systems: The 8086/8088 Family", Prentice Hall of India, 2nd Edition</li>
+                </ul>
+
+                <h2>📚 Reference Books</h2>
+                <ul>
+                    <li>Carl Hamacher, Zvonko Vranesic, Safwat Zaky, "Computer Organization", McGraw Hill, 5th Edition</li>
+                    <li>William Stallings, "Computer Organization and Architecture", Pearson Prentice Hall, 7th Edition</li>
+                    <li>Peter Abel, "IBM PC Assembly Language and Programming", Pearson, 5th Edition</li>
+                </ul>
+
+                <h2>🌐 Online Resources</h2>
+                <ul>
+                    <li><strong>NPTEL:</strong> Computer Organization and Architecture, IIT Guwahati</li>
+                    <li><strong>NPTEL:</strong> Computer Organization and Architecture, IIT Madras</li>
+                    <li><strong>NPTEL:</strong> Microprocessor and Microcontrollers, IISc Bangalore</li>
+                    <li><strong>Web:</strong> GeeksforGeeks COA Tutorials</li>
+                </ul>
+
+                <div class="syllabus-info-box" style="margin-top: 2rem;">
+                    <p><strong>Examination Pattern:</strong></p>
+                    <p>End Semester Exam (ESE): 60 marks (3 hours duration)</p>
+                    <p>Internal Sessional Exams (ISE): 40 marks</p>
+                </div>
+
+                <a href="/Microsoft Word - SE_Computer_2025_26.docx.pdf" download> <button class="download-btn" onclick="alert('Download feature - Syllabus PDF would be downloaded here')">
+                    📥 Download Syllabus PDF
+                </button></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-wrapper">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="logo">SmartEdu</div>
+            <div class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#blog">Blog</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><button class="login-btn">Login</button></li>
+            </ul>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <div class="hero-slider">
+                <div class="hero-slide active">
+                    <div class="hero-content">
+                        <h1>Learn Smarter, Not Harder</h1>
+                        <p>Transform your education journey with AI-powered learning tools and personalized coaching that adapts to your unique learning style.</p>
+                        <div class="hero-buttons">
+                            <button class="hero-btn">Get Started Free</button>
+                            <button class="hero-btn hero-btn-secondary">Watch Demo</button>
+                        </div>
+                    </div>
+                    <div class="hero-image hero-image-1">
+                        <div class="hero-decorative-elements">
+                            <div class="floating-element"></div>
+                            <div class="floating-element"></div>
+                            <div class="floating-element"></div>
+                            <div class="floating-element"></div>
+                        </div>
+                        <div class="hero-icon-wrapper">
+                            <div class="hero-icon-main"><img src="/Gemini_Generated_Image_vyzsquvyzsquvyzs.png" alt="" height="100%" width="100%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-slide">
+                    <div class="hero-content">
+                        <h1>Master Coding Skills</h1>
+                        <p>Practice with our advanced online compiler and tackle real-world challenges on the LeetNext platform designed for success.</p>
+                        <div class="hero-buttons">
+                            <button class="hero-btn">Start Coding</button>
+                            <button class="hero-btn hero-btn-secondary">View Challenges</button>
+                        </div>
+                    </div>
+                    <div class="hero-image hero-image-2">
+                        <div class="code-lines">
+                            <div class="code-line"></div>
+                            <div class="code-line"></div>
+                            <div class="code-line"></div>
+                            <div class="code-line"></div>
+                            <div class="code-line"></div>
+                        </div>
+                        <div class="hero-icon-wrapper">
+                            <div class="hero-icon-main"><img src="/Gemini_Generated_Image_572wc0572wc0572w.png" alt="" height="100%" width="100%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-slide">
+                    <div class="hero-content">
+                        <h1>Your Career Starts Here</h1>
+                        <p>Access exclusive job opportunities, manage your tasks effectively, and collaborate with a global community of learners.</p>
+                        <div class="hero-buttons">
+                            <button class="hero-btn">Explore Jobs</button>
+                            <button class="hero-btn hero-btn-secondary">Join Community</button>
+                        </div>
+                    </div>
+                    <div class="hero-image hero-image-3">
+                        <div class="career-graphic">
+                            <div class="career-bars">
+                                <div class="career-bar"></div>
+                                <div class="career-bar"></div>
+                                <div class="career-bar"></div>
+                                <div class="career-bar"></div>
+                                <div class="career-bar"></div>
+                            </div>
+                        </div>
+                        <div class="hero-icon-wrapper">
+                            <div class="hero-icon-main"><img src="/Gemini_Generated_Image_g7cm71g7cm71g7cm.png" alt="" height="100%" width="100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats">
+            <div class="stat-item">
+                <div class="stat-number" data-target="1000000">0</div>
+                <div class="stat-label">Active Students</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="500">0</div>
+                <div class="stat-label">Expert Instructors</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="10000">0</div>
+                <div class="stat-label">Coding Problems</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="95">0</div>
+                <div class="stat-label">Success Rate %</div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features">
+            <h2 class="section-title">Powerful Features</h2>
+            <p class="section-subtitle">Everything you need to accelerate your learning and achieve your goals</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>LeetNext</h3>
+                    <p>Practice coding problems with our advanced problem-solving platform. Track your progress, compete globally, and prepare for technical interviews with curated challenges.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>AI Coach</h3>
+                    <p>Get personalized learning recommendations and instant doubt resolution with our AI-powered coaching system that understands your learning patterns.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💻</div>
+                    <h3>Online Compiler</h3>
+                    <p>Write, compile, and run code in 20+ languages directly in your browser with real-time feedback and intelligent debugging assistance.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💼</div>
+                    <h3>Jobs Portal</h3>
+                    <p>Discover job opportunities tailored to your skills and connect with top companies hiring tech talent. Get matched with your dream career.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <h3>Task Manager</h3>
+                    <p>Organize your study schedule, set achievable goals, and track your learning milestones with our intelligent task management system.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3>Discussion Forum</h3>
+                    <p>Join our vibrant community to discuss topics, share knowledge, collaborate on projects, and learn from peers worldwide.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>Premium Courses</h3>
+                    <p>Access comprehensive courses from beginner to advanced levels across multiple domains, taught by industry experts.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about" id="about">
+            <h2 class="section-title">About SmartEdu</h2>
+            <p class="section-subtitle">Revolutionizing education through innovation and technology</p>
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>Empowering Learners Worldwide</h2>
+                    <p>SmartEdu is revolutionizing online education by combining cutting-edge AI technology with personalized learning experiences. Our platform is designed to help students, professionals, and lifelong learners achieve their goals through innovative tools and expert guidance.</p>
+                    <p>With over 1 million active users and partnerships with leading educational institutions worldwide, we're committed to making quality education accessible to everyone, everywhere. Our mission is to bridge the gap between traditional learning and modern technology.</p>
+                    <div class="about-features">
+                        <div class="about-feature-item">
+                            <span>✓</span>
+                            <div>Expert-led Courses</div>
+                        </div>
+                        <div class="about-feature-item">
+                            <span>✓</span>
+                            <div>24/7 AI Support</div>
+                        </div>
+                        <div class="about-feature-item">
+                            <span>✓</span>
+                            <div>Industry Partnerships</div>
+                        </div>
+                        <div class="about-feature-item">
+                            <span>✓</span>
+                            <div>Global Community</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image"><img src="/Gemini_Generated_Image_1k8r8u1k8r8u1k8r.png" alt="" height="100%" width="100%"></div>
+            </div>
+        </section>
+
+        <!-- Blog Section -->
+        <section class="blog" id="blog">
+            <h2 class="section-title">Latest from Our Blog</h2>
+            <p class="section-subtitle">Insights, tips, and trends in education and technology</p>
+            <div class="blog-grid">
+                <div class="blog-card">
+                    <div class="blog-image"><img src="/Gemini_Generated_Image_h87l92h87l92h87l.png" alt="" height="100%" width="100%"></div>
+                    <div class="blog-content">
+                        <div class="blog-date">September 28, 2025</div>
+                        <h3>The Future of AI in Education</h3>
+                        <p>Discover how artificial intelligence is transforming the way we learn and teach in modern classrooms, creating personalized experiences for every student.</p>
+                        <a href="#" class="read-more">Read More →</a>
+                    </div>
+                </div>
+                <div class="blog-card">
+                    <div class="blog-image"><img src="/Gemini_Generated_Image_9tt7u19tt7u19tt7.png" alt="" height="100%" width="100%"></div>
+                    <div class="blog-content">
+                        <div class="blog-date">September 25, 2025</div>
+                        <h3>Top Programming Languages in 2025</h3>
+                        <p>Explore the most in-demand programming languages and frameworks that are shaping the tech industry and opening new career opportunities.</p>
+                        <a href="#" class="read-more">Read More →</a>
+                    </div>
+                </div>
+                <div class="blog-card">
+                    <div class="blog-image"><img src="/Gemini_Generated_Image_662oim662oim662o.png" alt="" height="100%" width="100%"></div>
+                    <div class="blog-content">
+                        <div class="blog-date">September 20, 2025</div>
+                        <h3>Study Tips for Maximum Productivity</h3>
+                        <p>Learn proven strategies to enhance your learning efficiency, retain information better, and achieve your academic goals faster.</p>
+                        <a href="#" class="read-more">Read More →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section class="testimonials">
+            <h2 class="section-title">What Our Students Say</h2>
+            <p class="section-subtitle">Real success stories from our amazing community</p>
+            <div class="testimonial-container">
+                <div class="testimonial-slider">
+                    <div class="testimonial-track">
+                        <div class="testimonial-card">
+                            <div class="testimonial-avatar">👩</div>
+                            <p>"SmartEdu transformed my learning experience completely. The AI coach helped me understand complex concepts easily, and I landed my dream job at Google within 6 months of starting!"</p>
+                            <div class="testimonial-author">Sarah Johnson</div>
+                            <div class="testimonial-role">Software Engineer at Google</div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-avatar">👨</div>
+                            <p>"The online compiler and LeetNext platform are absolute game-changers. I practiced daily and improved my coding skills significantly. Now I'm confident in any technical interview."</p>
+                            <div class="testimonial-author">Michael Chen</div>
+                            <div class="testimonial-role">Full Stack Developer at Microsoft</div>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="testimonial-avatar">👧</div>
+                            <p>"Best learning platform I've ever used! The community is incredibly supportive, courses are well-structured, and the task manager keeps me organized. Highly recommend to everyone!"</p>
+                            <div class="testimonial-author">Priya Sharma</div>
+                            <div class="testimonial-role">Data Scientist at Amazon</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="slider-controls">
+                    <div class="slider-arrow" id="prevBtn">←</div>
+                    <div class="slider-dots">
+                        <span class="dot active" data-index="0"></span>
+                        <span class="dot" data-index="1"></span>
+                        <span class="dot" data-index="2"></span>
+                    </div>
+                    <div class="slider-arrow" id="nextBtn">→</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="contact" id="contact">
+            <h2 class="section-title">Get In Touch</h2>
+            <p class="section-subtitle">We'd love to hear from you. Send us a message!</p>
+            <div class="contact-wrapper">
+                <div class="contact-info">
+                    <h3>Contact Information</h3>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">📍</div>
+                        <div>
+                            <strong>Address</strong><br>
+                            123 Education Street, Tech Valley, CA 94025
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">📧</div>
+                        <div>
+                            <strong>Email</strong><br>
+                            hello@smartedu.com
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">📞</div>
+                        <div>
+                            <strong>Phone</strong><br>
+                            +1 (555) 123-4567
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">🕒</div>
+                        <div>
+                            <strong>Working Hours</strong><br>
+                            Mon - Fri: 9:00 AM - 6:00 PM
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" placeholder="Your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" placeholder="your.email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" placeholder="How can we help?" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea placeholder="Tell us more about your inquiry..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Send Message</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>SmartEdu</h3>
+                    <p>Empowering learners worldwide with cutting-edge educational technology and innovative learning solutions.</p>
+                    <div class="footer-social">
+                        <div class="social-icon">📘</div>
+                        <div class="social-icon">🐦</div>
+                        <div class="social-icon">💼</div>
+                        <div class="social-icon">📷</div>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <a href="#home">Home</a>
+                    <a href="#about">About Us</a>
+                    <a href="#blog">Blog</a>
+                    <a href="#contact">Contact</a>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <a href="#">LeetNext Platform</a>
+                    <a href="#">AI Coach</a>
+                    <a href="#">Online Compiler</a>
+                    <a href="#">Courses</a>
+                    <a href="#">Jobs Portal</a>
+                    <a href="#">Task Manager</a>
+                </div>
+                <div class="footer-section">
+                    <h3>Resources</h3>
+                    <a href="#">Documentation</a>
+                    <a href="#">Tutorials</a>
+                    <a href="#">Community Forum</a>
+                    <a href="#">Success Stories</a>
+                    <a href="#">Help Center</a>
+                    <a href="#">API Reference</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 SmartEdu. All rights reserved. Designed with ❤️ for learners worldwide.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-to-top">↑</button>
+
+    <!-- Chatbot -->
+    <div class="chatbot">
+        <button class="chatbot-toggle">💬</button>
+        <div class="chatbot-window">
+            <div class="chatbot-header">
+                <span>SmartEdu Assistant</span>
+                <button class="chatbot-close">✕</button>
+            </div>
+            <div class="chatbot-messages">
+                <div class="message bot">Hello! 👋 Welcome to SmartEdu! How can I help you today?</div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" placeholder="Type your message...">
+                <button>Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Particle Animation
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const particleCount = 50;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2 + 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(102, 126, 234, 0.5)';
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            // Draw connections
+            particles.forEach((p1, i) => {
+                particles.slice(i + 1).forEach(p2 => {
+                    const dx = p1.x - p2.x;
+                    const dy = p1.y - p2.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 150) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(102, 126, 234, ${0.2 * (1 - distance / 150)})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Navbar Scroll Effect
+        const navbar = document.querySelector('.navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Courses Navigation System
+        const coursesData = {
+            main: [
+                { id: 'ssbt', icon: '🎓', title: 'SSBT Courses', description: 'Academic degree programs', count: '6 Categories' },
+                { id: 'competitive', icon: '🏆', title: 'Competitive Exam Courses', description: 'Prepare for competitive exams', count: '15+ Exams' },
+                { id: 'placement', icon: '💼', title: 'Placement Courses', description: 'Job interview preparation', count: '20+ Topics' },
+                { id: 'other', icon: '📚', title: 'Other', description: 'Additional learning resources', count: '10+ Courses' }
+            ],
+            ssbt: [
+                { id: 'engineering', icon: '⚙️', title: 'Engineering', description: 'B.E/B.Tech programs', count: '6 Branches' },
+                { id: 'bsc', icon: '🔬', title: 'BSC', description: 'Bachelor of Science', count: '8+ Specializations' },
+                { id: 'bba', icon: '💰', title: 'BBA', description: 'Bachelor of Business Administration', count: '5+ Streams' },
+                { id: 'mtech', icon: '🎯', title: 'MTech', description: 'Master of Technology', count: '10+ Specializations' },
+                { id: 'mba', icon: '📊', title: 'MBA', description: 'Master of Business Administration', count: '6+ Specializations' },
+                { id: 'other-ssbt', icon: '📖', title: 'Other', description: 'Additional degree programs', count: '5+ Programs' }
+            ],
+            engineering: [
+                { id: 'computer', icon: '💻', title: 'Computer', description: 'Computer Science & Engineering', count: '4 Years' },
+                { id: 'entc', icon: '📡', title: 'E & TC', description: 'Electronics & Telecommunication', count: '4 Years' },
+                { id: 'electrical', icon: '⚡', title: 'Electrical', description: 'Electrical Engineering', count: '4 Years' },
+                { id: 'mechanical', icon: '⚙️', title: 'Mechanical', description: 'Mechanical Engineering', count: '4 Years' },
+                { id: 'civil', icon: '🏗️', title: 'Civil', description: 'Civil Engineering', count: '4 Years' },
+                { id: 'other-engg', icon: '🔧', title: 'Other', description: 'Other engineering branches', count: 'Various' }
+            ],
+            computer: [
+                { id: 'year1', icon: '1️⃣', title: '1st Year', description: 'Foundation courses', count: '2 Semesters' },
+                { id: 'year2', icon: '2️⃣', title: '2nd Year', description: 'Core fundamentals', count: '2 Semesters' },
+                { id: 'year3', icon: '3️⃣', title: '3rd Year', description: 'Advanced topics', count: '2 Semesters' },
+                { id: 'year4', icon: '4️⃣', title: '4th Year', description: 'Specialization & Projects', count: '2 Semesters' }
+            ],
+            year2: [
+                { id: 'sem3', icon: '📘', title: '3rd Sem', description: 'Semester 3 courses', count: '6 Subjects' },
+                { id: 'sem4', icon: '📗', title: '4th Sem', description: 'Semester 4 courses', count: '6 Subjects' }
+            ],
+            sem3: [
+                { id: 'subjects-sem3', icon: '📚', title: 'Subjects', description: 'All semester subjects', count: '6 Subjects' },
+                { id: 'exam-records', icon: '📝', title: 'Exam Records', description: 'Previous exam results', count: 'View Records', link: 'https://sites.google.com/sscoetjalgaon.ac.in/ssbtonline/home?authuser=0' },
+                { id: 'attendance', icon: '✅', title: 'Attendance', description: 'Track your attendance', count: 'View Details', link: 'https://sites.google.com/sscoetjalgaon.ac.in/ssbtonline/home?authuser=0' },
+                { id: 'other-sem3', icon: '📋', title: 'Other', description: 'Additional resources', count: 'Explore' }
+            ],
+            'subjects-sem3': [
+                { id: 'coa', icon: '🖥️', title: 'COA', description: 'Computer Organization & Architecture', count: '5 Resources' },
+                { id: 'digital-logic', icon: '🔌', title: 'Digital Logic', description: 'Digital Logic Design', count: '5 Resources' },
+                { id: 'discrete-math', icon: '🔢', title: 'Discrete Math', description: 'Discrete Mathematics', count: '5 Resources' },
+                { id: 'data-structure', icon: '🌳', title: 'Data Structure', description: 'Data Structures & Algorithms', count: '5 Resources' },
+                { id: 'other-subjects', icon: '📖', title: 'Others', description: 'Other semester subjects', count: '2+ Subjects' }
+            ],
+            coa: [
+                { id: 'coa-syllabus', icon: '📋', title: 'Syllabus', description: 'Complete course syllabus', count: 'View', final: true },
+                { id: 'coa-notes', icon: '📝', title: 'Notes', description: 'Comprehensive study notes', count: '25+ Pages', final: true },
+                { id: 'coa-lectures', icon: '🎥', title: 'Lectures', description: 'Video lectures & tutorials', count: '30+ Videos', final: true },
+                { id: 'coa-pyq', icon: '📄', title: 'PYQ', description: 'Previous year questions', count: '5 Years', final: true },
+                { id: 'coa-others', icon: '📦', title: 'Others', description: 'Additional materials', count: 'Explore', final: true }
+            ],
+            'digital-logic': [
+                { id: 'dl-syllabus', icon: '📋', title: 'Syllabus', description: 'Complete course syllabus', count: 'View', final: true },
+                { id: 'dl-notes', icon: '📝', title: 'Notes', description: 'Comprehensive study notes', count: '20+ Pages', final: true },
+                { id: 'dl-lectures', icon: '🎥', title: 'Lectures', description: 'Video lectures & tutorials', count: '25+ Videos', final: true },
+                { id: 'dl-pyq', icon: '📄', title: 'PYQ', description: 'Previous year questions', count: '5 Years', final: true },
+                { id: 'dl-others', icon: '📦', title: 'Others', description: 'Additional materials', count: 'Explore', final: true }
+            ],
+            'discrete-math': [
+                { id: 'dm-syllabus', icon: '📋', title: 'Syllabus', description: 'Complete course syllabus', count: 'View', final: true },
+                { id: 'dm-notes', icon: '📝', title: 'Notes', description: 'Comprehensive study notes', count: '30+ Pages', final: true },
+                { id: 'dm-lectures', icon: '🎥', title: 'Lectures', description: 'Video lectures & tutorials', count: '35+ Videos', final: true },
+                { id: 'dm-pyq', icon: '📄', title: 'PYQ', description: 'Previous year questions', count: '5 Years', final: true },
+                { id: 'dm-others', icon: '📦', title: 'Others', description: 'Additional materials', count: 'Explore', final: true }
+            ],
+            'data-structure': [
+                { id: 'ds-syllabus', icon: '📋', title: 'Syllabus', description: 'Complete course syllabus', count: 'View', final: true },
+                { id: 'ds-notes', icon: '📝', title: 'Notes', description: 'Comprehensive study notes', count: '40+ Pages', final: true },
+                { id: 'ds-lectures', icon: '🎥', title: 'Lectures', description: 'Video lectures & tutorials', count: '50+ Videos', final: true },
+                { id: 'ds-pyq', icon: '📄', title: 'PYQ', description: 'Previous year questions', count: '5 Years', final: true },
+                { id: 'ds-others', icon: '📦', title: 'Others', description: 'Additional materials', count: 'Explore', final: true }
+            ]
+        };
+
+        const coursesModal = document.querySelector('.courses-modal');
+        const modalClose = document.querySelector('.modal-close');
+        const modalBack = document.querySelector('.modal-back');
+        const coursesGrid = document.querySelector('.courses-grid');
+        const modalTitle = document.querySelector('.modal-title');
+        const modalBreadcrumb = document.querySelector('.modal-breadcrumb');
+
+        let navigationStack = [];
+
+        // Open courses modal when clicking Courses in sidebar
+        document.querySelector('a[href="#courses"]').addEventListener('click', (e) => {
+            e.preventDefault();
+            openCoursesModal();
+        });
+
+        function openCoursesModal() {
+            coursesModal.classList.add('active');
+            navigationStack = ['main'];
+            renderCourses('main');
+        }
+
+        function closeCoursesModal() {
+            coursesModal.classList.remove('active');
+            navigationStack = [];
+        }
+
+        modalClose.addEventListener('click', closeCoursesModal);
+
+        coursesModal.addEventListener('click', (e) => {
+            if (e.target === coursesModal) {
+                closeCoursesModal();
+            }
+        });
+
+        modalBack.addEventListener('click', () => {
+            if (navigationStack.length > 1) {
+                navigationStack.pop();
+                const previousLevel = navigationStack[navigationStack.length - 1];
+                renderCourses(previousLevel);
+            }
+        });
+
+        function renderCourses(level) {
+            const data = coursesData[level];
+            
+            if (!data) {
+                coursesGrid.innerHTML = '<p style="color: #aaa; text-align: center; padding: 2rem;">Coming soon...</p>';
+                return;
+            }
+
+            // Update breadcrumb
+            updateBreadcrumb();
+
+            // Update title
+            const titles = {
+                'main': 'Courses',
+                'ssbt': 'SSBT Courses',
+                'engineering': 'Engineering Branches',
+                'computer': 'Computer Engineering - Years',
+                'year2': '2nd Year - Semesters',
+                'sem3': '3rd Semester',
+                'subjects-sem3': '3rd Semester - Subjects',
+                'coa': 'COA - Resources',
+                'digital-logic': 'Digital Logic - Resources',
+                'discrete-math': 'Discrete Math - Resources',
+                'data-structure': 'Data Structure - Resources'
+            };
+            modalTitle.textContent = titles[level] || 'Courses';
+
+            // Show/hide back button
+            modalBack.style.display = navigationStack.length > 1 ? 'inline-flex' : 'none';
+
+            // Render cards
+            coursesGrid.innerHTML = '';
+            data.forEach(course => {
+                const card = document.createElement('div');
+                card.className = 'course-category-card';
+                card.innerHTML = `
+                    <div class="course-card-icon">${course.icon}</div>
+                    <h3 class="course-card-title">${course.title}</h3>
+                    <p class="course-card-description">${course.description}</p>
+                    <span class="course-card-count">${course.count}</span>
+                `;
+
+                card.addEventListener('click', () => {
+                    // Check if the course has a direct link (for exam records, attendance, etc.)
+                    if (course.link) {
+                        window.open(course.link, '_blank');
+                        return;
+                    }
+
+                    if (course.final) {
+                        // Final level - show content or alert
+                        showResourceContent(course);
+                    } else if (coursesData[course.id]) {
+                        navigationStack.push(course.id);
+                        renderCourses(course.id);
+                    } else {
+                        // If it's a final level without further navigation
+                        alert(`Opening ${course.title}...`);
+                    }
+                });
+
+                coursesGrid.appendChild(card);
+            });
+        }
+
+        function showResourceContent(resource) {
+            // Handle syllabus specially
+            if (resource.id === 'coa-syllabus') {
+                openSyllabusViewer();
+                return;
+            }
+
+            // Handle notes specially
+            if (resource.id === 'coa-notes') {
+                openNotesViewer();
+                return;
+            }
+
+            // Handle PYQ specially
+            if (resource.id === 'coa-pyq') {
+                openPYQViewer();
+                return;
+            }
+
+            // Handle Lectures specially - Open YouTube playlist
+            if (resource.id === 'coa-lectures') {
+                window.open('https://www.youtube.com/watch?v=QrL7CUBVF0c&list=PLG9aCp4uE-s0xddCBjwMDnEVyc523WbA2', '_blank');
+                return;
+            }
+
+            // This function handles other final level resources
+            const messages = {
+                'coa-others': 'Opening additional COA resources...',
+                'dl-syllabus': 'Opening Digital Logic Syllabus...',
+                'dl-notes': 'Opening Digital Logic Notes...',
+                'dl-lectures': 'Opening Digital Logic Lectures...',
+                'dl-pyq': 'Opening Digital Logic PYQ...',
+                'dm-syllabus': 'Opening Discrete Math Syllabus...',
+                'dm-notes': 'Opening Discrete Math Notes...',
+                'ds-syllabus': 'Opening Data Structure Syllabus...',
+                'ds-notes': 'Opening Data Structure Notes...'
+            };
+            
+            const message = messages[resource.id] || `Opening ${resource.title}...`;
+            alert(message + '\n\nThis would open the actual content in a real application.');
+        }
+
+        // Syllabus Viewer Functions
+        const syllabusViewer = document.querySelector('.syllabus-viewer');
+        const syllabusClose = document.querySelector('.syllabus-close');
+
+        function openSyllabusViewer() {
+            syllabusViewer.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSyllabusViewer() {
+            syllabusViewer.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        syllabusClose.addEventListener('click', closeSyllabusViewer);
+
+        syllabusViewer.addEventListener('click', (e) => {
+            if (e.target === syllabusViewer) {
+                closeSyllabusViewer();
+            }
+        });
+
+        // Notes Viewer Functions
+        const notesViewer = document.querySelector('.notes-viewer');
+        const notesClose = document.querySelector('.notes-close');
+
+        function openNotesViewer() {
+            notesViewer.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeNotesViewer() {
+            notesViewer.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        notesClose.addEventListener('click', closeNotesViewer);
+
+        notesViewer.addEventListener('click', (e) => {
+            if (e.target === notesViewer) {
+                closeNotesViewer();
+            }
+        });
+
+        // PYQ Viewer Functions
+        const pyqViewer = document.querySelector('.pyq-viewer');
+        const pyqClose = document.querySelector('.pyq-close');
+
+        function openPYQViewer() {
+            pyqViewer.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePYQViewer() {
+            pyqViewer.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        pyqClose.addEventListener('click', closePYQViewer);
+
+        pyqViewer.addEventListener('click', (e) => {
+            if (e.target === pyqViewer) {
+                closePYQViewer();
+            }
+        });
+
+        function updateBreadcrumb() {
+            const breadcrumbNames = {
+                'main': 'Courses',
+                'ssbt': 'SSBT',
+                'engineering': 'Engineering',
+                'computer': 'Computer',
+                'year2': '2nd Year',
+                'sem3': '3rd Sem',
+                'subjects-sem3': 'Subjects',
+                'coa': 'COA',
+                'digital-logic': 'Digital Logic',
+                'discrete-math': 'Discrete Math',
+                'data-structure': 'Data Structure',
+                'competitive': 'Competitive Exams',
+                'placement': 'Placement',
+                'other': 'Other'
+            };
+
+            modalBreadcrumb.innerHTML = '<span class="breadcrumb-item" data-level="home">Home</span>';
+            
+            navigationStack.forEach((level, index) => {
+                if (level !== 'main') {
+                    const separator = document.createElement('span');
+                    separator.className = 'breadcrumb-separator';
+                    separator.textContent = ' › ';
+                    modalBreadcrumb.appendChild(separator);
+
+                    const item = document.createElement('span');
+                    item.className = 'breadcrumb-item';
+                    item.textContent = breadcrumbNames[level] || level;
+                    item.dataset.index = index;
+                    
+                    // Make breadcrumb clickable
+                    item.addEventListener('click', () => {
+                        navigationStack = navigationStack.slice(0, index + 1);
+                        renderCourses(level);
+                    });
+
+                    modalBreadcrumb.appendChild(item);
+                }
+            });
+        }
+
+        // Home breadcrumb click
+        modalBreadcrumb.addEventListener('click', (e) => {
+            if (e.target.dataset.level === 'home') {
+                closeCoursesModal();
+            }
+        });
+
+        // Sidebar Toggle
+        const sidebarToggle = document.querySelector('.sidebar-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const contentWrapper = document.querySelector('.content-wrapper');
+        const sidebarOverlay = document.querySelector('.sidebar-overlay');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            sidebarToggle.classList.toggle('active');
+            contentWrapper.classList.toggle('sidebar-open');
+            sidebarOverlay.classList.toggle('active');
+        });
+
+        // Close sidebar when clicking overlay
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            sidebarToggle.classList.remove('active');
+            contentWrapper.classList.remove('sidebar-open');
+            sidebarOverlay.classList.remove('active');
+        });
+
+        // Sidebar Links Active State and Coming Soon Modal
+        const sidebarLinks = document.querySelectorAll('.sidebar-link');
+        const comingSoonModal = document.querySelector('.coming-soon-modal');
+        const comingSoonClose = document.querySelector('.coming-soon-close');
+        
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                
+                // Only prevent default and show coming soon for non-courses features
+                if (href !== '#courses') {
+                    e.preventDefault();
+                    comingSoonModal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+                
+                sidebarLinks.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Close sidebar on mobile after clicking a link
+                if (window.innerWidth <= 968) {
+                    sidebar.classList.remove('active');
+                    sidebarToggle.classList.remove('active');
+                    contentWrapper.classList.remove('sidebar-open');
+                    sidebarOverlay.classList.remove('active');
+                }
+            });
+        });
+
+        // Close Coming Soon Modal
+        comingSoonClose.addEventListener('click', () => {
+            comingSoonModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+
+        comingSoonModal.addEventListener('click', (e) => {
+            if (e.target === comingSoonModal) {
+                comingSoonModal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // Auth Modal Functions
+        const authModal = document.querySelector('.auth-modal');
+        const authClose = document.querySelector('.auth-close');
+        const authTabs = document.querySelectorAll('.auth-tab');
+        const authForms = document.querySelectorAll('.auth-form');
+        const loginButtons = document.querySelectorAll('.login-btn');
+
+        // Open auth modal when clicking login button
+        loginButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                authModal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        // Close auth modal
+        authClose.addEventListener('click', () => {
+            authModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+
+        authModal.addEventListener('click', (e) => {
+            if (e.target === authModal) {
+                authModal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // Switch between login and signup tabs
+        authTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                
+                // Update active tab
+                authTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show corresponding form
+                authForms.forEach(form => {
+                    if (form.id === `${tabName}-form`) {
+                        form.classList.add('active');
+                    } else {
+                        form.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        // Toggle password visibility
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+            } else {
+                input.type = 'password';
+            }
+        }
+
+        // Handle login form submission
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = e.target[0].value;
+            const password = e.target[1].value;
+            
+            // Here you would typically send credentials to your backend
+            alert(`Login Successful!\n\nWelcome back! 🎉\n\nEmail/Username: ${email}\n\nIn a real application, this would authenticate with the server.`);
+            
+            authModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            e.target.reset();
+        });
+
+        // Handle signup form submission
+        document.getElementById('signup-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fullName = e.target[0].value;
+            const email = e.target[1].value;
+            const username = e.target[2].value;
+            const password = e.target[3].value;
+            const confirmPassword = e.target[4].value;
+            
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                alert('Passwords do not match! Please try again.');
+                return;
+            }
+            
+            // Validate password strength (basic check)
+            if (password.length < 8) {
+                alert('Password must be at least 8 characters long!');
+                return;
+            }
+            
+            // Here you would typically send registration data to your backend
+            alert(`Account Created Successfully! 🎉\n\nWelcome to SmartEdu, ${fullName}!\n\nUsername: ${username}\nEmail: ${email}\n\nYou can now login with your credentials.`);
+            
+            // Switch to login tab
+            authTabs[0].click();
+            e.target.reset();
+        });
+
+        // Make togglePassword function globally available
+        window.togglePassword = togglePassword;
+
+        // Hero Slider
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.hero-slide');
+        
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            currentSlide = (n + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+        
+        setInterval(() => showSlide(currentSlide + 1), 6000);
+
+        // Stats Counter Animation
+        const statItems = document.querySelectorAll('.stat-item');
+        const statNumbers = document.querySelectorAll('.stat-number');
+        let animated = false;
+
+        function animateStats() {
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.dataset.target);
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+
+                const counter = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        stat.textContent = target.toLocaleString() + (stat.dataset.target === '95' ? '' : '+');
+                        clearInterval(counter);
+                    } else {
+                        stat.textContent = Math.floor(current).toLocaleString();
+                    }
+                }, 16);
+            });
+        }
+
+        // Testimonial Slider
+        let currentTestimonial = 0;
+        const track = document.querySelector('.testimonial-track');
+        const dots = document.querySelectorAll('.dot');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        
+        function showTestimonial(n) {
+            currentTestimonial = (n + 3) % 3;
+            track.style.transform = `translateX(-${currentTestimonial * 100}%)`;
+            dots.forEach(dot => dot.classList.remove('active'));
+            dots[currentTestimonial].classList.add('active');
+        }
+        
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                showTestimonial(parseInt(dot.dataset.index));
+            });
+        });
+
+        prevBtn.addEventListener('click', () => showTestimonial(currentTestimonial - 1));
+        nextBtn.addEventListener('click', () => showTestimonial(currentTestimonial + 1));
+        
+        setInterval(() => {
+            showTestimonial(currentTestimonial + 1);
+        }, 7000);
+
+        // Chatbot
+        const chatToggle = document.querySelector('.chatbot-toggle');
+        const chatWindow = document.querySelector('.chatbot-window');
+        const chatClose = document.querySelector('.chatbot-close');
+        const chatInput = document.querySelector('.chatbot-input input');
+        const chatSend = document.querySelector('.chatbot-input button');
+        const chatMessages = document.querySelector('.chatbot-messages');
+        
+        chatToggle.addEventListener('click', () => {
+            chatWindow.classList.add('active');
+        });
+
+        chatClose.addEventListener('click', () => {
+            chatWindow.classList.remove('active');
+        });
+        
+        function addMessage(text, isBot) {
+            const msg = document.createElement('div');
+            msg.className = `message ${isBot ? 'bot' : 'user'}`;
+            msg.textContent = text;
+            chatMessages.appendChild(msg);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        chatSend.addEventListener('click', () => {
+            const text = chatInput.value.trim();
+            if (text) {
+                addMessage(text, false);
+                chatInput.value = '';
+                
+                setTimeout(() => {
+                    const responses = [
+                        "Great question! I'd be happy to help you with that. What would you like to know about our features?",
+                        "That's interesting! Let me find that information for you. Have you checked out our AI Coach feature?",
+                        "I can help you with that! Feel free to explore our courses and features. Is there anything specific you're interested in?",
+                        "Absolutely! You should try our LeetNext platform for coding practice. Would you like to know more?",
+                        "I'm here to assist! Our online compiler supports 20+ languages. Which one would you like to try?"
+                    ];
+                    addMessage(responses[Math.floor(Math.random() * responses.length)], true);
+                }, 1000);
+            }
+        });
+        
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') chatSend.click();
+        });
+
+        // Contact Form
+        document.querySelector('.contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('✅ Thank you for your message! We will get back to you within 24 hours.');
+            e.target.reset();
+        });
+
+        // Smooth Scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    navLinks.classList.remove('active');
+                }
+            });
+        });
+
+        // Scroll to Top Button
+        const scrollTopBtn = document.querySelector('.scroll-to-top');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 500) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Scroll Animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Animate stats when visible
+                    if (entry.target.classList.contains('stats') && !animated) {
+                        animated = true;
+                        animateStats();
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements
+        document.querySelectorAll('.stat-item, .feature-card, .blog-card, .about-text, .about-image').forEach(el => {
+            observer.observe(el);
+        });
+
+        document.querySelector('.stats').addEventListener('mouseenter', () => {
+            if (!animated) {
+                animated = true;
+                animateStats();
+            }
+        });
+    </script>
+</body>
+</html>
